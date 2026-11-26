@@ -24,6 +24,9 @@
     # fuck ai
     codex
     claude-code
+    antigravity-cli
+    antigravity-acp
+    antigravity-hub
     prigh
 
     # Utils
