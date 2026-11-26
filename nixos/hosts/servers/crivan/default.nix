@@ -8,8 +8,13 @@
 ../../../modules/nvidia.nix
   ];
 
-  # The prigh tool host runs as evan, in /home/evan.
-  prigh-worker.user = "evan";
+  # The prigh tool host runs as evan, in /home/evan (prigh-worker.nix is
+  # kept as upstream's, which hard-codes lloyd, so override it here).
+  systemd.services.prigh-worker = {
+    path = ["/etc/profiles/per-user/evan"];
+    serviceConfig.User = lib.mkForce "evan";
+    script = lib.mkForce "exec prigh tool-host -connect $PRIGH_HOST:7790 -user $PRIGH_USER -token $PRIGH_TOKEN -cwd /home/evan";
+  };
 
   # Bootloader: GRUB in UEFI mode, installed to the EFI partition at /boot,
   # so no disk device (/dev/sda etc.) is needed.
