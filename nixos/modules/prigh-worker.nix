@@ -3,6 +3,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }: let
   cfg = config.prigh-worker;
@@ -17,7 +18,9 @@ in {
     wantedBy = ["multi-user.target"];
     after = ["network-online.target"];
     wants = ["network-online.target"];
-    path = [pkgs.prigh "/run/wrappers" "/run/current-system/sw" "/etc/profiles/per-user/laptopserver"];
+    path =
+      [pkgs.prigh "/run/wrappers" "/run/current-system/sw" "/etc/profiles/per-user/${cfg.user}"]
+      ++ builtins.attrValues inputs.prigh.agentClis.${pkgs.stdenv.hostPlatform.system};
     serviceConfig = {
       User = cfg.user;
       EnvironmentFile = "/etc/prigh-worker.env"; # PRIGH_TOKEN=...
