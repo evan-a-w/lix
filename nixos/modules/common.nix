@@ -1,6 +1,7 @@
 {
   pkgs,
   lix,
+  config,
   ...
 }: {
   environment.sessionVariables = {
@@ -14,8 +15,8 @@
 
   # Bluetooth
   hardware.bluetooth.enable = true;
-  hardware.bluetooth.powerOnBoot = true;
-  services.blueman.enable = true;
+  hardware.bluetooth.powerOnBoot = false;
+  # No blueman: Noctalia's Bluetooth panel handles pairing
 
   # Printing
   services.printing.enable = true;
@@ -54,6 +55,27 @@
     "flakes"
   ];
 
+  programs.throne = {
+    enable = true;
+    tunMode.enable = true;
+  };
+
+  # Use flake.nix's nixConfig (its extra caches) without passing
+  # --accept-flake-config every time.
+  nix.settings.accept-flake-config = true;
+
+  # Binary caches for vicinae and prigh, so they download instead of compiling.
+  # (flake.nix's nixConfig lists them too, but Nix ignores that without
+  # --accept-flake-config.) Merged with the default cache.nixos.org.
+  nix.settings.substituters = [
+    "https://vicinae.cachix.org"
+    "https://prigh.cachix.org"
+  ];
+  nix.settings.trusted-public-keys = [
+    "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+    "prigh.cachix.org-1:1kHKoGOetNmpzJg8lJ1nvQzwzTL0XiOs5GInELMgSoI="
+  ];
+
   # Set time zone.
   time.timeZone = "Australia/Sydney";
 
@@ -75,6 +97,18 @@
   nix.settings.trusted-users = [
     "root"
   ];
+
+  # Weekly `nh clean all`: deletes old system and home-manager generations
+  # (keeping the last 3, and any from the past week), then garbage-collects
+  # the store.
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 3 --keep-since 7d";
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     vim

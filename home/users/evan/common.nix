@@ -28,7 +28,7 @@
 
     # Utils
     nh # Nix helper
-    pkgs.lix.dev
+    pkgs.lix.edit
     unzip
     atool
     httpie

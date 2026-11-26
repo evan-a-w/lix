@@ -7,7 +7,12 @@
   imports = [
     ./common.nix
     ../../modules/wayland-fixes.nix
+    ../../modules/gui/autostart
   ];
+
+  # GNOME doesn't run `lix-session start`, so start the lix autostart
+  # services (e.g. push-to-talk from wayland-fixes) with GNOME's session.
+  systemd.user.targets.lix-session.Install.WantedBy = ["graphical-session.target"];
 
   # GNOME desktop (no niri gui module / gammastep)
   dconf.settings = {

@@ -10,6 +10,7 @@ in {
       # ../../modules/nvidia.nix
       ../../modules/users/lloyd.nix
       ../../modules/portainer.nix
+      ../../modules/secrets.nix
     ]
     ++ builtins.filter builtins.pathExists [(dir + "/default.nix")];
 
@@ -50,8 +51,15 @@ in {
     };
   };
 
+  # Let containers reach this host's own IPs (LAN or NetBird) on published
+  # ports. Docker answers those through the host, so they hit the host
+  # firewall; trust Docker's default bridge and compose networks (br-*).
+  networking.firewall.trustedInterfaces = ["docker0" "br-+"];
+
   virtualisation.oci-containers.backend = "docker";
-  users.users.lloyd.extraGroups = ["docker"];
+  # lloyd is not in the docker group: it is as good as root, and would let
+  # anything running as lloyd (agents included) read every secret. Docker
+  # goes through sudo instead (lost does that itself).
 
   # make persistent dirs for volumes
   # systemd.tmpfiles.rules = [

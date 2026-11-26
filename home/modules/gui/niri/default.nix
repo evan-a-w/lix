@@ -17,6 +17,7 @@
       lib.optional (m.pos != null)
       "position x=${toString m.pos.x} y=${toString m.pos.y}"
       ++ ["scale ${toString m.scale}"]
+      ++ lib.optional (m.rotation != 0) ''transform "${toString m.rotation}"''
       ++ lib.optional (m.mode != null)
       ''mode "${toString m.mode.width}x${toString m.mode.height}${
         lib.optionalString (m.mode.refresh != null) "@${toString m.mode.refresh}"
@@ -34,12 +35,10 @@ in {
   home.packages = with pkgs; [
     niri
     xwayland-satellite
-    latus # Custom status bar app
   ];
 
   home.file.".config/niri/config.kdl".source = pkgs.replaceVars ./config.kdl {
-    SCREENSHOT = "${../scripts/screenshot.sh}";
-    BACKGROUND = "swaybg -i ${../background.jpg} -m fill";
+    SCREENSHOT = "noctalia msg screenshot-region";
     BROWSER = "google-chrome";
     TERMINAL = "kitty";
     MONITORS = monitors;

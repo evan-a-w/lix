@@ -2,10 +2,15 @@
   description = "Lix--A NixOS and Home Manager Configuration";
 
   nixConfig = {
-    extra-substituters = ["https://vicinae.cachix.org" "https://prigh.cachix.org"];
+    extra-substituters = [
+      "https://vicinae.cachix.org"
+      "https://cache.nixos-cuda.org"
+      "https://attic.caduc.co/prigh"
+    ];
     extra-trusted-public-keys = [
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-      "prigh.cachix.org-1:1kHKoGOetNmpzJg8lJ1nvQzwzTL0XiOs5GInELMgSoI="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+      "prigh:n6wPXDyh+4CS5uoNgXQ3QvKjOSLE7ED87qIiTSvih1A="
     ];
   };
 
@@ -20,6 +25,12 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     vicinae.url = "github:vicinaehq/vicinae";
+
+    # Declarative disk layouts, for installing servers with nixos-anywhere
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     mangowm = {
       url = "github:mangowm/mango";
@@ -43,6 +54,26 @@
 
     prigh = {
       url = "github:evan-a-w/prigh";
+    };
+
+    # Per-monitor workspaces for hyprland (a lua library, used by
+    # home/modules/gui/hyprland)
+    hyprsplit = {
+      url = "github:shezdy/hyprsplit";
+      flake = false;
+    };
+
+    # Hyprland plugin: correct SDR screenshots/screenshare of HDR monitors
+    # (built in home/modules/gui/hyprland)
+    hyprland-fix-hdr = {
+      url = "github:yayuuu/hyprland-fix-hdr";
+      flake = false;
+    };
+
+    # Private repo
+    lec = {
+      url = "git+ssh://git@github.com/lloyd-g-w/lec";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -71,10 +102,13 @@
         inputs.vicinae.homeManagerModules.default
         inputs.lim.homeManagerModules.default
         inputs.mangowm.hmModules.mango
+        inputs.prigh.homeManagerModules.default
       ];
 
       lix.os.sharedModules = [
         inputs.mangowm.nixosModules.mango
+        # Setcap'd vicinae-input-server: lets vicinae paste (dictation, clipboard, emoji) and expand snippets
+        inputs.vicinae.nixosModules.default
       ];
     };
 }

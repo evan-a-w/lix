@@ -10,12 +10,22 @@
     ../../modules/gui
     ../../modules/common.nix
     # ../../modules/anytype-fix.nix
-    # ../../modules/gammashift.nix
   ];
+
+  nixpkgs.config = {
+    allowUnfree = true;
+    cudaSupport = true;
+  };
 
   programs.lim = {
     enable = true;
     repo = "/home/lloyd/projects/lim2";
+  };
+
+  programs.prigh = {
+    enable = true;
+    desktop.enable = true;
+    desktop.computerUse = true;
   };
 
   home.username = "lloyd";
@@ -27,14 +37,19 @@
   };
 
   home.packages = with pkgs; [
-    # fuck ai
     codex
     claude-code
-    prigh
+    antigravity-cli
+    antigravity-acp
+    antigravity-hub
+    pi-coding-agent
+    grok-cli
+    opencode
+    grok-cli
 
     # Utils
     nh # Nix helper
-    pkgs.lix.dev
+    pkgs.lix.edit
     kdePackages.filelight # disk usage gui
     unzip
     atool
@@ -48,6 +63,8 @@
     piper
     acpi
     orca-slicer
+    blueman
+    flatpak
 
     # Dev
     # oxcaml.oxcaml
@@ -121,7 +138,22 @@
     # Misc
     fastfetch
     cmatrix
-    artisan
+    # nixpkgs' appimageTools dropped libgpg-error from the FHS env;
+    # artisan's bundled libgcrypt needs it (crashes silently on launch otherwise)
+    (artisan.override {
+      appimageTools =
+        appimageTools
+        // {
+          wrapType2 = f:
+            appimageTools.wrapType2 (fa: let
+              a =
+                if builtins.isFunction f
+                then f fa
+                else f;
+            in
+              a // {extraPkgs = p: (a.extraPkgs or (_: [])) p ++ [p.libgpg-error];});
+        };
+    })
   ];
 
   # default apps

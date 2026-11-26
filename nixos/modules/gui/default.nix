@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lix,
   lib,
@@ -6,10 +7,11 @@
 }: let
   hasCompositor = c: builtins.elem c lix.compositors;
 in {
+  # Login screen (greetd + Noctalia Greeter)
+  imports = [./greeter];
+
   config = {
     environment.systemPackages = with pkgs; [
-      swaylock
-      xss-lock
       xwayland
       wl-clipboard
       networkmanagerapplet
@@ -18,7 +20,7 @@ in {
 
     programs.mango = {
       enable = hasCompositor "mango";
-      # Install mango.desktop so GDM can start the selected compositor.
+      # Install mango.desktop so the greeter can start the selected compositor.
       addLoginEntry = hasCompositor "mango";
     };
 
@@ -38,21 +40,23 @@ in {
 
     security.polkit.enable = true;
 
-    # Set display manager
-    services.displayManager.gdm = {
-      enable = true;
-      autoSuspend = false;
-    };
-
     # Enable display manager
     programs.niri.enable = hasCompositor "niri";
 
-    services.displayManager.defaultSession = builtins.head lix.compositors;
+    # Installs the "hyprland" login session and xdg-desktop-portal-hyprland.
+    programs.hyprland.enable = hasCompositor "hyprland";
 
-    # Swaylock
-    programs.xss-lock.enable = true;
-    programs.xss-lock.lockerCommand = "${pkgs.swaylock}/bin/swaylock";
-    security.pam.services.swaylock = {};
+    # Locking (Super+Alt+L, Super+Escape on Hyprland, and before suspend) is Noctalia's lock screen,
+    # which authenticates with the "login" PAM service.
+
+    # Kill everything left in the login session on logout, so the next login
+    # starts clean. (tmux etc. started from the session die too.)
+    services.logind.settings.Login.KillUserProcesses = true;
+
+    # tiny_power_button makes the power button signal init directly
+    # (SIGRTMIN+4 = power off), bypassing logind. Pressing it to wake from
+    # suspend then shut the machine down. logind handles the button instead.
+    boot.blacklistedKernelModules = ["tiny_power_button"];
 
     # Set environment variables
     environment.sessionVariables = {
@@ -87,6 +91,14 @@ in {
           "org.freedesktop.impl.portal.ScreenCast" = lib.mkForce ["gnome"];
 
           "org.freedesktop.impl.portal.Screenshot" = lib.mkForce ["gnome"];
+        };
+
+        # The GNOME portal's screencast/screenshot only work on mutter-like
+        # compositors, so use Hyprland's own portal there and GTK for the rest.
+        hyprland = lib.mkIf (hasCompositor "hyprland") {
+          default = lib.mkForce ["hyprland" "gtk"];
+          "org.freedesktop.impl.portal.ScreenCast" = lib.mkForce ["hyprland"];
+          "org.freedesktop.impl.portal.Screenshot" = lib.mkForce ["hyprland"];
         };
       };
     }; #

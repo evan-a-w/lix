@@ -4,7 +4,7 @@
   lib,
   ...
 }: {
-  imports = [../../../modules/prigh-worker.nix ../../../modules/users/evan.nix ../../../modules/gui.nix
+  imports = [../../../modules/prigh-worker.nix ../../../modules/users/evan.nix ../../../modules/gui
 ../../../modules/nvidia.nix
   ];
 
