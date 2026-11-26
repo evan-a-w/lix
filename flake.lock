@@ -100,27 +100,6 @@
     },
     "flake-parts_2": {
       "inputs": {
-        "nixpkgs-lib": [
-          "lec",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_3": {
-      "inputs": {
         "nixpkgs-lib": "nixpkgs-lib_2"
       },
       "locked": {
@@ -137,7 +116,7 @@
         "type": "github"
       }
     },
-    "flake-parts_4": {
+    "flake-parts_3": {
       "inputs": {
         "nixpkgs-lib": [
           "lim",
@@ -159,7 +138,7 @@
         "type": "github"
       }
     },
-    "flake-parts_5": {
+    "flake-parts_4": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib_3"
       },
@@ -308,31 +287,9 @@
         "type": "github"
       }
     },
-    "lec": {
-      "inputs": {
-        "flake-parts": "flake-parts_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "sops-nix": "sops-nix"
-      },
-      "locked": {
-        "lastModified": 1795481920,
-        "narHash": "sha256-1t+gEexgY4v2SsMmSKWUqoL7ZEfxU44RwcNG3VEb9aU=",
-        "ref": "refs/heads/main",
-        "rev": "cf09ab7e4b49afef04be5532eb4d3b2149e622c2",
-        "revCount": 18,
-        "type": "git",
-        "url": "ssh://git@github.com/lloyd-g-w/lec"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/lloyd-g-w/lec"
-      }
-    },
     "lim": {
       "inputs": {
-        "flake-parts": "flake-parts_3",
+        "flake-parts": "flake-parts_2",
         "neovim-nightly": "neovim-nightly",
         "nixpkgs": [
           "nixpkgs"
@@ -354,7 +311,7 @@
     },
     "mangowm": {
       "inputs": {
-        "flake-parts": "flake-parts_5",
+        "flake-parts": "flake-parts_4",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -392,7 +349,7 @@
     },
     "neovim-nightly": {
       "inputs": {
-        "flake-parts": "flake-parts_4",
+        "flake-parts": "flake-parts_3",
         "neovim-src": "neovim-src",
         "nixpkgs": "nixpkgs"
       },
@@ -797,7 +754,6 @@
         "hyprland-fix-hdr": "hyprland-fix-hdr",
         "hyprsplit": "hyprsplit",
         "latus": "latus",
-        "lec": "lec",
         "lim": "lim",
         "mangowm": "mangowm",
         "nixpkgs": "nixpkgs_2",
@@ -827,27 +783,6 @@
       "original": {
         "owner": "wlrfx",
         "repo": "scenefx",
-        "type": "github"
-      }
-    },
-    "sops-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "lec",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794261845,
-        "narHash": "sha256-Ivif/kuD68yEOKcZZG3zSwNMFUuIgzUgeJuzcHrQy+8=",
-        "owner": "Mic92",
-        "repo": "sops-nix",
-        "rev": "fe7b4228405aeac2ce7192c2049a6e2bc8637082",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "sops-nix",
         "type": "github"
       }
     },

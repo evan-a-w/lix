@@ -7,7 +7,6 @@
     ../../modules/logitech-remap.nix
     ../../modules/users/lloyd.nix
     ../../modules/prigh-worker.nix
-    ../../modules/secrets.nix
   ];
 
   # For nfs

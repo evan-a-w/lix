@@ -11,8 +11,6 @@ in {
       ../../modules/users/lloyd.nix
       ../../modules/portainer.nix
     ]
-    # lec is Lloyd's private secrets repo; crivan (evan's) doesn't use it.
-    ++ builtins.filter (_: name != "crivan") [../../modules/secrets.nix]
     ++ builtins.filter builtins.pathExists [(dir + "/default.nix")];
 
   system.stateVersion = "24.11";
