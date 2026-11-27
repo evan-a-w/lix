@@ -579,6 +579,11 @@ This function is called immediately after `dotspacemacs/init', before layer
 configuration.
 It is mostly for variables that should be set before packages are loaded.
 If you are unsure, try setting them in `dotspacemacs/user-config' first."
+  ;; `opam user-setup install' appends (require 'opam-user-setup) to
+  ;; ~/.emacs.d/init.el, which switches the global PATH to an opam switch and
+  ;; hooks merlin into tuareg-mode, breaking tuareg-mode (no font-lock, no
+  ;; lsp). Providing the feature first makes that require a no-op.
+  (provide 'opam-user-setup)
   )
 
 
