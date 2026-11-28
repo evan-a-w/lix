@@ -8,6 +8,19 @@
   # Editable checkout of the repo so Spacemacs can write its custom-settings
   # section back (and edits in emacs land in git).
   spacemacsFile = "${config.home.homeDirectory}/dev/lix/home/users/evan/spacemacs";
+  # The Mac port's bin/emacs is a copy of the binary outside Emacs.app, which
+  # aborts at GUI startup (AppKit gets a zero-size app icon). A symlink is not
+  # enough: the bundle is found from the invoked path, so exec the real one.
+  emacsMacport = pkgs.emacs-macport.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.makeWrapper];
+    postFixup =
+      (old.postFixup or "")
+      + ''
+        rm $out/bin/emacs-${old.version}
+        makeWrapper $out/Applications/Emacs.app/Contents/MacOS/Emacs \
+          $out/bin/emacs-${old.version}
+      '';
+  });
 in {
   programs.emacs = {
     enable = true;
@@ -16,7 +29,7 @@ in {
     # scrolling, proper fullscreen).
     package =
       if pkgs.stdenv.hostPlatform.isDarwin
-      then pkgs.emacs-macport
+      then emacsMacport
       else pkgs.emacs-pgtk;
     # Packages that need native bits are provided by nix rather than built by
     # package.el (which fails or is fiddly on NixOS). Spacemacs sees them as
