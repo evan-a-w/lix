@@ -708,12 +708,15 @@ before packages are loaded."
      (t
       (user-error "No type/hover command available"))))
 
-  (spacemacs/set-leader-keys-for-minor-mode 'lsp-mode
-    "g" "goto"
-    "gg" #'evan/lsp-find-definition
-    "gi" #'evan/lsp-go-to-interface
-    "h" "help"
-    "hh" #'evan/lsp-show-type)
+  ;; After the lsp layer's :config (run when lsp-mode loads), which would
+  ;; otherwise rebind "gi" to `lsp-find-implementation'.
+  (with-eval-after-load 'lsp-mode
+    (spacemacs/set-leader-keys-for-minor-mode 'lsp-mode
+      "g" "goto"
+      "gg" #'evan/lsp-find-definition
+      "gi" #'evan/lsp-go-to-interface
+      "h" "help"
+      "hh" #'evan/lsp-show-type))
 
   ;; EL3 / EL2 integration: tree-sitter, LSP, and formatter.
   (when (fboundp 'treesit-ready-p)
