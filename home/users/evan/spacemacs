@@ -615,6 +615,14 @@ before packages are loaded."
   (define-key evil-normal-state-map (kbd "B") nil)
   (define-key evil-insert-state-map (kbd "B") nil)
 
+  ;; Emacs started from a terminal inside a direnv shell inherits its
+  ;; DIRENV_* state, so `direnv export' (envrc) thinks that project is
+  ;; already loaded and exports nothing, leaving the global PATH (opam's
+  ;; ocamllsp first) in its buffers.
+  (when (eq system-type 'darwin)
+    (dolist (var '("DIRENV_DIR" "DIRENV_FILE" "DIRENV_DIFF" "DIRENV_WATCHES"))
+      (setenv var nil)))
+
   (let ((path (shell-command-to-string ". ~/.zshrc; echo -n $PATH")))
     (setenv "PATH" path)
     (setq exec-path
