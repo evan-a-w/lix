@@ -678,11 +678,10 @@ before packages are loaded."
   (defun evan/lsp-go-to-interface ()
     (interactive)
     (cond
-     ((and (bound-and-true-p lsp-mode)
-           (evan/ocaml-buffer-p)
-           (or (fboundp 'lsp-ocaml-find-alternate-file)
-               (require 'lsp-ocaml nil t)))
-      (call-interactively #'lsp-ocaml-find-alternate-file))
+     ;; ocaml-lsp answers textDocument/declaration with the .mli location;
+     ;; `, g a' still switches between the .ml and .mli files.
+     ((and (bound-and-true-p lsp-mode) (evan/ocaml-buffer-p))
+      (call-interactively #'lsp-find-declaration))
      ((and buffer-file-name
            (string-match-p "\\.ml\\'" buffer-file-name)
            (fboundp 'merlin-switch-to-mli))
