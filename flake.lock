@@ -750,11 +750,11 @@
         "ox-opam-repository": "ox-opam-repository"
       },
       "locked": {
-        "lastModified": 1795865495,
-        "narHash": "sha256-Clbja+weFgY9+nMGr/kl3c67htbFkagWNdO2HVwP1us=",
+        "lastModified": 1795846063,
+        "narHash": "sha256-Qb9yjtX6NtuulC3cSFTiMIjLdB0a/GJHQek/VbuhoFQ=",
         "owner": "evan-a-w",
         "repo": "prigh",
-        "rev": "9686fae6a60c346f1881015589c954b83e2d4616",
+        "rev": "7a75aab48daf34d7b3cf797f35d1ac42c0b69856",
         "type": "github"
       },
       "original": {

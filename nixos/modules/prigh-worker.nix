@@ -9,8 +9,17 @@
     after = ["network-online.target"];
     wants = ["network-online.target"];
     path =
-      [pkgs.prigh "/run/wrappers" "/run/current-system/sw" "/etc/profiles/per-user/evan"]
-      ++ builtins.attrValues inputs.prigh.agentClis.${pkgs.stdenv.hostPlatform.system};
+      [
+        pkgs.prigh
+        "/run/wrappers"
+        "/run/current-system/sw"
+        "/etc/profiles/per-user/evan"
+      ]
+      ++ builtins.attrValues inputs.prigh.agentClis.${pkgs.stdenv.hostPlatform.system}
+      ++ [
+        "/home/evan/.nix-profile"
+        "/home/evan/.local"
+      ];
     serviceConfig = {
       User = "evan";
       EnvironmentFile = "/etc/prigh-worker.env"; # PRIGH_TOKEN=...
