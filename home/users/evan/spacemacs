@@ -898,7 +898,7 @@ before packages are loaded."
   (add-hook 'eln-mode-hook #'eln-lsp-deferred-maybe)
 
   ;; ------------------------------------------------------------------
-  ;; stag (~/dev/stag): `.stag' files, language server `stag lsp'.
+  ;; stag (~/dev/stag): `.stag' and `.stagi' files, language server `stag lsp'.
   (defvar stag-mode-syntax-table
     (let ((st (make-syntax-table)))
       (modify-syntax-entry ?_ "w" st)
@@ -912,11 +912,14 @@ before packages are loaded."
 
   (defvar stag-font-lock-keywords
     `((,(regexp-opt
-         '("let" "rec" "in" "match" "with" "fun" "exception" "type" "of"
-           "module" "struct" "include" "end")
+         '("let" "rec" "nonrec" "mut" "stack_" "exclave_" "region_" "global_"
+           "forget" "in" "match" "with" "fun" "exception" "external" "type"
+           "of" "module" "struct" "sig" "functor" "val" "include" "end")
          'symbols)
        . font-lock-keyword-face)
-      ("\\_<let%\\(?:expect_test\\|bench\\)\\_>" . font-lock-keyword-face)
+      ("\\_<\\(?:let%\\(?:expect_test\\|bench\\)\\|\\(?:module\\|include\\|end\\)%inline\\)\\_>"
+       . font-lock-keyword-face)
+      ("\\[\\(?:%%generated\\|%expect\\)\\_>" . font-lock-keyword-face)
       (,(regexp-opt '("true" "false") 'symbols) . font-lock-constant-face)
       ("\\.<\\|>\\.\\|\\.~" . font-lock-preprocessor-face)
       ("\\_<[A-Z][A-Za-z0-9_']*\\_>" . font-lock-type-face)
@@ -931,12 +934,12 @@ before packages are loaded."
     (setq-local indent-line-function #'indent-relative)
     (setq-local font-lock-defaults '(stag-font-lock-keywords)))
 
-  (add-to-list 'auto-mode-alist '("\\.stag\\'" . stag-mode))
+  (add-to-list 'auto-mode-alist '("\\.stagi?\\'" . stag-mode))
 
   (defun stag-lsp-command ()
     "`stag lsp': the build of the stag checkout the buffer is in, else
 `stag' on PATH, else the build in ~/dev/stag."
-    (let* ((exe "_build/default/driver/bin/main.exe")
+    (let* ((exe "_build/default/bin/stag/main.exe")
            (root (and buffer-file-name
                       (locate-dominating-file buffer-file-name "stag-stdlib")))
            (local (and root (expand-file-name exe root)))
