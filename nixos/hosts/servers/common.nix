@@ -79,6 +79,8 @@ in {
   #   extraOptions = ["--restart=unless-stopped"];
   # };
 
-  networking.firewall.allowedTCPPorts = [443 2020 80 81 5173 7070 25580];
+  # Crivan exposes Rag on 7070 only via wt0.
+  networking.firewall.allowedTCPPorts =
+    [443 2020 80 81 5173 25580] ++ (if name == "crivan" then [] else [7070]);
   programs.zsh.enable = true;
 }

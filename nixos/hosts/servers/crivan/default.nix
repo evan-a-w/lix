@@ -4,8 +4,12 @@
   lib,
   ...
 }: {
-  imports = [../../../modules/prigh-worker.nix ../../../modules/users/evan.nix ../../../modules/gui
-../../../modules/nvidia.nix
+  imports = [
+    ../../../modules/rag.nix
+    ../../../modules/prigh-worker.nix
+    ../../../modules/users/evan.nix
+    ../../../modules/gui
+    ../../../modules/nvidia.nix
   ];
 
   # Bootloader: GRUB in UEFI mode, installed to the EFI partition at /boot,
