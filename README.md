@@ -4,19 +4,22 @@
 
 Rag runs at **https://100.87.247.237:7070** using the current NetBird
 IPv4 address on `wt0`. Anyone who can reach it can read and edit the
-workbook. Restrict TCP 7070 to trusted peers in NetBird. There is no
-passphrase or session link. Stopping or restarting Rag clears the workbook.
+workbook. Restrict TCP 7070 to trusted peers in NetBird. Clients need no
+passphrase or session link. The server calculates in memory, syncs each
+accepted batch to an encrypted log before acknowledging it and snapshots
+changes every 30 seconds in a separate process. Startup loads the snapshot
+and replays later edits. The first switch from the memory-only deployment
+starts a fresh example workbook.
 
-Build first while the scratch launcher is still serving. Save a snapshot
-through Files before stopping the launcher. On this host the tmux session
-is on the `prigh` socket. Run the following from this checkout.
+Systemd creates private directories for the document and key. Back up
+`/var/lib/rag-keys/workbook.key` securely and separately from the data.
+Without it, recovery is impossible. For a consistent offline backup, stop
+writes and copy `/var/lib/rag/workbook.rag` and `workbook.rag.log` together.
+The log grows over time. See [Rag recovery](https://github.com/evan-a-w/rag/blob/main/docs/state.md).
+The server can decrypt the files. Limit access to the machine and its backups.
 
 ```sh
-sudo nixos-rebuild build --flake path:.#server-crivan
-# After saving the workbook
-tmux -L prigh send-keys -t rag C-c
 sudo nixos-rebuild switch --flake path:.#server-crivan
-sudo systemctl start rag rag-https
 systemctl is-active cron rag rag-https
 ```
 

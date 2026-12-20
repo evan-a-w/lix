@@ -46,12 +46,27 @@ in {
   };
 
   systemd.services.rag = {
-    description = "Rag shared in-memory workbook";
+    description = "Rag shared workbook with encrypted storage";
     after = ["netbird.service"];
     environment = {
       PORT = backendPort;
       RAG_DIRECT = "1";
+      RAG_FILE = "/var/lib/rag/workbook.rag";
+      RAG_KEY_FILE = "/var/lib/rag-keys/workbook.key";
+      RAG_SNAPSHOT_MS = "30000";
     };
+    # Generate once at runtime. Never replace a missing key for existing data.
+    preStart = ''
+      if [ ! -e "$RAG_KEY_FILE" ]; then
+        if [ -e "$RAG_FILE" ] || [ -e "$RAG_FILE.log" ]; then
+          echo "Restore the Rag key before starting the existing workbook" >&2
+          exit 1
+        fi
+        ${pkgs.openssl}/bin/openssl rand -hex 32 > "$RAG_KEY_FILE.tmp"
+        mv "$RAG_KEY_FILE.tmp" "$RAG_KEY_FILE"
+        sync -f "$RAG_KEY_FILE"
+      fi
+    '';
     script = ''
       ${netbird}
       export RAG_ORIGIN="https://$RAG_PRIVATE_IP:${toString port}"
@@ -59,6 +74,10 @@ in {
     '';
     serviceConfig = service // {
       DynamicUser = true;
+      StateDirectory = ["rag" "rag-keys"];
+      StateDirectoryMode = "0700";
+      # Let the server finish writes before signalling its snapshot reader.
+      KillMode = "mixed";
     };
   };
 

@@ -1005,11 +1005,11 @@
         "web": "web"
       },
       "locked": {
-        "lastModified": 1797782633,
-        "narHash": "sha256-cakJXlvEpijvwOAxsPqGKL/lETzCTIIHTdoRI9PY6b0=",
+        "lastModified": 1797783298,
+        "narHash": "sha256-gCSL2Z9nXr/eguEDuux/O0Ri+mc0eJ8CHnUaX2gFuZU=",
         "owner": "evan-a-w",
         "repo": "rag",
-        "rev": "3a84ff588984f05584c06d66c0e30b588a879ded",
+        "rev": "1f4636879f8b2b3b903e42eaec0b89e117b9e2aa",
         "type": "github"
       },
       "original": {
