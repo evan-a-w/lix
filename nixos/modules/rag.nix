@@ -8,6 +8,9 @@
       [.[].addr_info[] | select(.scope == "global").local]
       | if length == 1 then .[0] else error("Expected one NetBird IPv4 address") end')
   '';
+  # The checkout selection lives outside Nix and can be removed to pause Git publication.
+  repoFile = "/home/evan/.config/rag/backup-repo";
+  outbox = "/var/lib/rag/archive";
   backendPort = "18080";
   proxyConfig = pkgs.writeText "rag.Caddyfile" ''
     {
@@ -54,6 +57,9 @@ in {
       RAG_FILE = "/var/lib/rag/workbook.rag";
       RAG_KEY_FILE = "/var/lib/rag-keys/workbook.key";
       RAG_SNAPSHOT_MS = "30000";
+      RAG_OUTBOX = outbox;
+      RAG_SHARE_OUTBOX = "1";
+      RAG_RECOVERY_FILE = "/var/lib/rag-keys/archive.recovery";
     };
     # Generate once at runtime. Never replace a missing key for existing data.
     preStart = ''
@@ -65,6 +71,11 @@ in {
         ${pkgs.openssl}/bin/openssl rand -hex 32 > "$RAG_KEY_FILE.tmp"
         mv "$RAG_KEY_FILE.tmp" "$RAG_KEY_FILE"
         sync -f "$RAG_KEY_FILE"
+      fi
+      if [ ! -e "$RAG_RECOVERY_FILE" ] && [ ! -d "$RAG_OUTBOX" ]; then
+        ${pkgs.openssl}/bin/openssl rand -hex 32 > "$RAG_RECOVERY_FILE.tmp"
+        mv "$RAG_RECOVERY_FILE.tmp" "$RAG_RECOVERY_FILE"
+        sync -f "$RAG_RECOVERY_FILE"
       fi
     '';
     script = ''
@@ -78,6 +89,46 @@ in {
       StateDirectoryMode = "0700";
       # Let the server finish writes before signalling its snapshot reader.
       KillMode = "mixed";
+    };
+  };
+
+  # Git runs independently of the server, using the checkout owner's
+  # existing Git/SSH setup. Mount only the encrypted outbox, never the keys.
+  systemd.services.rag-publish = {
+    description = "Publish sealed Rag archive objects";
+    wants = ["network-online.target"];
+    after = ["network-online.target" "rag.service"];
+    unitConfig = {
+      ConditionPathExists = repoFile;
+      ConditionPathIsDirectory = outbox;
+    };
+    environment = {
+      RAG_OUTBOX = "/run/rag-publish/objects";
+      GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -o BatchMode=yes";
+    };
+    script = ''
+      IFS= read -r RAG_BACKUP_REPO < ${repoFile}
+      export RAG_BACKUP_REPO
+      exec ${rag}/bin/rag-publish
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      User = "evan";
+      UMask = "0077";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "full";
+      RuntimeDirectory = "rag-publish";
+      RuntimeDirectoryMode = "0700";
+      BindReadOnlyPaths = ["${outbox}:/run/rag-publish/objects"];
+      TimeoutStartSec = "5min";
+    };
+  };
+  systemd.timers.rag-publish = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnCalendar = "minutely";
+      AccuracySec = "5s";
     };
   };
 
