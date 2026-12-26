@@ -52,8 +52,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    rag.url = "github:evan-a-w/rag";
-
     prigh = {
       url = "github:evan-a-w/prigh";
     };

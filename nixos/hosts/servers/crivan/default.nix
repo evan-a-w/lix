@@ -5,7 +5,6 @@
   ...
 }: {
   imports = [
-    ../../../modules/rag.nix
     ../../../modules/prigh-worker.nix
     ../../../modules/users/evan.nix
     ../../../modules/gui

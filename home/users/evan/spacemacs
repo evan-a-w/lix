@@ -898,7 +898,7 @@ before packages are loaded."
   (add-hook 'eln-mode-hook #'eln-lsp-deferred-maybe)
 
   ;; ------------------------------------------------------------------
-  ;; stag (~/dev/stag): `.stag' and `.stagi' files, language server `stag lsp'.
+  ;; Stag 2 (.stag and .stagi) from Lix.
   (defvar stag-mode-syntax-table
     (let ((st (make-syntax-table)))
       (modify-syntax-entry ?_ "w" st)
@@ -913,8 +913,9 @@ before packages are loaded."
   (defvar stag-font-lock-keywords
     `((,(regexp-opt
          '("let" "rec" "nonrec" "mut" "stack_" "exclave_" "region_" "global_"
-           "forget" "in" "match" "with" "fun" "exception" "external" "type"
-           "of" "module" "struct" "sig" "functor" "val" "include" "end")
+           "forget" "in" "match" "with" "fun" "yield" "yield_from" "exception"
+           "external" "type" "of" "module" "implicit" "struct" "sig" "functor"
+           "val" "include" "end")
          'symbols)
        . font-lock-keyword-face)
       ("\\_<\\(?:let%\\(?:expect_test\\|bench\\)\\|\\(?:module\\|include\\|end\\)%inline\\)\\_>"
@@ -936,36 +937,16 @@ before packages are loaded."
 
   (add-to-list 'auto-mode-alist '("\\.stagi?\\'" . stag-mode))
 
-  (defun stag-lsp-command ()
-    "`stag lsp': the build of the stag checkout the buffer is in, else
-`stag' on PATH, else the build in ~/dev/stag."
-    (let* ((exe "_build/default/bin/stag/main.exe")
-           (root (and buffer-file-name
-                      (locate-dominating-file buffer-file-name "stag-stdlib")))
-           (local (and root (expand-file-name exe root)))
-           (fallback (expand-file-name exe "~/dev/stag")))
-      (cond
-       ((and local (file-executable-p local)) (list local "lsp"))
-       ((executable-find "stag") (list "stag" "lsp"))
-       ((file-executable-p fallback) (list fallback "lsp"))
-       (t (list "stag" "lsp")))))
-
   (with-eval-after-load 'lsp-mode
     (add-to-list 'lsp-language-id-configuration '(stag-mode . "stag"))
     (lsp-register-client
      (make-lsp-client
-      :new-connection (lsp-stdio-connection #'stag-lsp-command)
+      :new-connection (lsp-stdio-connection '("stag2" "lsp"))
       :activation-fn (lsp-activate-on "stag")
       :major-modes '(stag-mode)
       :server-id 'stag-lsp)))
 
-  (defun stag-format-on-save ()
-    (add-hook 'before-save-hook
-              (lambda () (when (bound-and-true-p lsp-mode) (lsp-format-buffer)))
-              nil t))
-
   (add-hook 'stag-mode-hook #'lsp-deferred)
-  (add-hook 'stag-mode-hook #'stag-format-on-save)
 
   (dolist (mode '(stag-mode))
     (spacemacs/set-leader-keys-for-major-mode mode
