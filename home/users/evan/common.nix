@@ -42,6 +42,7 @@
     # oxcaml.ocamlformat
     # oxcaml.ocaml-lsp
     gh
+    stag2
 
     # opam
     autoconf

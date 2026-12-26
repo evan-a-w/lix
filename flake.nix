@@ -58,6 +58,10 @@
       url = "github:evan-a-w/prigh";
     };
 
+    stag2 = {
+      url = "git+https://github.com/evan-a-w/stag2?submodules=1";
+    };
+
     # Per-monitor workspaces for hyprland (a lua library, used by
     # home/modules/gui/hyprland)
     hyprsplit = {

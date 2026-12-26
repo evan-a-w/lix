@@ -300,6 +300,22 @@
         "type": "github"
       }
     },
+    "intelMac": {
+      "locked": {
+        "lastModified": 1797883485,
+        "narHash": "sha256-Hf0ljydxqASs+dM0vVbjmpbCfQIld57xh77uz8IFcYI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "923944ccabcdbcafc867e7645b3b1cf3d65dfc8d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "latus": {
       "inputs": {
         "ags": "ags",
@@ -704,6 +720,22 @@
     },
     "nixpkgs_7": {
       "locked": {
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_8": {
+      "locked": {
         "lastModified": 1794042290,
         "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
@@ -1032,6 +1064,7 @@
         "old-nixpkgs": "old-nixpkgs",
         "prigh": "prigh",
         "rag": "rag",
+        "stag2": "stag2",
         "vicinae": "vicinae",
         "zen-browser": "zen-browser"
       }
@@ -1127,6 +1160,27 @@
         "owner": "evan-a-w",
         "repo": "stag",
         "type": "github"
+      }
+    },
+    "stag2": {
+      "inputs": {
+        "intelMac": "intelMac",
+        "nixpkgs": "nixpkgs_7"
+      },
+      "locked": {
+        "lastModified": 1798281508,
+        "narHash": "sha256-R2414oAoqYHqOlyVNH1TlZdt2/9rHrqO4GfOX+YTDlQ=",
+        "ref": "refs/heads/main",
+        "rev": "456bfb05159281e3bea14b2a28a1314281436178",
+        "revCount": 293,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/evan-a-w/stag2"
+      },
+      "original": {
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/evan-a-w/stag2"
       }
     },
     "stdlib": {
@@ -1252,7 +1306,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_7",
+        "nixpkgs": "nixpkgs_8",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_7"
