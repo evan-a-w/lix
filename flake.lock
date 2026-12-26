@@ -1168,11 +1168,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798281508,
-        "narHash": "sha256-R2414oAoqYHqOlyVNH1TlZdt2/9rHrqO4GfOX+YTDlQ=",
+        "lastModified": 1798299863,
+        "narHash": "sha256-FjsBW3t1eOPdCjgTTLueGrrVEzJANHN+6gtwgvcAHTU=",
         "ref": "refs/heads/main",
-        "rev": "456bfb05159281e3bea14b2a28a1314281436178",
-        "revCount": 293,
+        "rev": "b198d29f6f3c81919b9ce50e677ed62caa4a20c2",
+        "revCount": 305,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/evan-a-w/stag2"
